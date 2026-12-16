@@ -39,9 +39,9 @@ lake run buildApiDocs / serveApiDocs   # the doc-gen4 API reference
   shim includes only `stdarg.h` and declares `strtol` and `__isoc99_vfscanf` itself, which also
   keeps glibc ≥ 2.38's headers from redirecting its calls to itself. It covers executables only:
   a host whose own glibc predates 2.38 presumably still fails to load lean-cvc5's precompiled
-  modules, which the shim cannot reach. Entry 8 of [Cvc5Issues.md](.notes/Cvc5Issues.md) is the
-  issue to file against lean-cvc5. Remove the file and its lakefile target once lean-cvc5 ships a
-  cvc5 built against an older glibc.
+  modules, which the shim cannot reach. Entry 1 of [LeanCvc5Issues.md](.notes/LeanCvc5Issues.md) is
+  the issue to file against lean-cvc5. Remove the file and its lakefile target once lean-cvc5 ships
+  a cvc5 built against an older glibc.
 - CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on Linux, on pushes to `main` and
   PRs to `main` only, so a topic branch is **not** covered. **One job does everything in sequence**,
   on one machine, so the manual builds on the library `lake build` just built, in one Lake
@@ -68,8 +68,8 @@ lake run buildApiDocs / serveApiDocs   # the doc-gen4 API reference
   manual's `apiRoot` points at upstream's site whatever repository builds it.
 - **Windows is not covered.** A trial workflow, in lean-cvc5's own Windows environment (MSYS2's
   CLANG64), built the library and passed every test but `CvcTests.Srt`, whose abstract sorts a
-  lean-cvc5 bug breaks there (entry 11 of [Cvc5Issues.md](.notes/Cvc5Issues.md)). It was dropped
-  rather than merged failing; the workflow and what it found are entry 1 of
+  lean-cvc5 bug breaks there (entry 2 of [LeanCvc5Issues.md](.notes/LeanCvc5Issues.md)). It was
+  dropped rather than merged failing; the workflow and what it found are entry 1 of
   [CvcLeanIssues.md](.notes/CvcLeanIssues.md), a draft issue. The README warns Windows users of
   the abstract-sort bug, in an HTML-commented caveat to remove once it is fixed and Windows is
   tested. The glibc shim is linked on Linux only, so a Windows build compiles no C of its own.
@@ -1113,12 +1113,12 @@ the tests meet. **Every decoded rule but three has been seen decoded** on a real
 `CvcTests/ProofRules.lean`: `SAT_REFUTATION` (documented for assumption-based unsat cores, where
 cvc5 produces a `TRUST` step of that very shape instead), `SPLIT` (a tautology a refutation never
 needs) and `PAIRWISE_CONG` (cvc5 rewrites `distinct` away before any congruence under it) are
-decoded from the documentation alone — entry 10 of [Cvc5Issues.md](.notes/Cvc5Issues.md). Producing
+decoded from the documentation alone — entry 9 of [Cvc5Issues.md](.notes/Cvc5Issues.md). Producing
 the eliminations takes `simplification` off, so unit assertions are not substituted away;
 `FACTORING` takes `proof-chain-m-res` off; `TRUST` comes from `proof-mode pp-only`. In
 `TRUST_THEORY_REWRITE` the first identifier is a *theory* id (4 for bit-vectors, 10 for sets).
 `produce-unsat-cores` with `proof-mode sat-proof` makes `getUnsatProof` abort the process (entry
-9); the library sets neither option, and cannot stop a user from setting both.
+8); the library sets neither option, and cannot stop a user from setting both.
 
 **Two traps, both verified:**
 
@@ -2167,11 +2167,11 @@ load-bearing in the sort-erased module, because `Terms.getValues` runs an `Env` 
 - **Never reference a markdown file from Lean source.** Not from a docstring, not from a `/-! … -/`
   module doc, not from an ordinary comment — and never as a markdown link, which does not even
   render in generated documentation. `CLAUDE.md` and the notes under `.notes/` (`MISSING.md`,
-  `TODO.md`, `Cvc5Issues.md`, `LeanIssues.md`, `CvcLeanIssues.md`) are notes *about* the project;
-  the source is the project, it is what users read, and it must stand on its own. Say the fact
-  instead of pointing at where it is written down: "cvc5 answers a segfault here, which is a cvc5
-  bug" rather than "see `Cvc5Issues.md`". Cross-referencing another *Lean* declaration or module is
-  fine, spelled as a name (`Cvc.Untyped.Theory.Sep`), not as a link.
+  `TODO.md`, `Cvc5Issues.md`, `LeanCvc5Issues.md`, `LeanIssues.md`, `CvcLeanIssues.md`) are notes
+  *about* the project; the source is the project, it is what users read, and it must stand on its
+  own. Say the fact instead of pointing at where it is written down: "cvc5 answers a segfault here,
+  which is a cvc5 bug" rather than "see `Cvc5Issues.md`". Cross-referencing another *Lean*
+  declaration or module is fine, spelled as a name (`Cvc.Untyped.Theory.Sep`), not as a link.
 
 ## Conventions
 
@@ -2345,8 +2345,11 @@ is the entry there.
 problems found in the **C++ API** itself, each with a standalone C++ reproduction. Anything a
 wrapper has to work around belongs there, with the workaround pointing back at it.
 
-[LeanIssues.md](.notes/LeanIssues.md) is its Lean counterpart: sharp edges in Lean itself, each with
-a standalone Lake reproduction, and the action to take upstream. Its first entry is the "not
+[LeanCvc5Issues.md](.notes/LeanCvc5Issues.md) is for lean-cvc5, the binding in between — the cvc5
+build it distributes, its C++ glue, docstrings and CI — each entry a draft to file there as is.
+
+[LeanIssues.md](.notes/LeanIssues.md) is the Lean counterpart: sharp edges in Lean itself, each
+with a standalone Lake reproduction, and the action to take upstream. Its first entry is the "not
 unfolded because their definition is not exposed" note every typed sort error carries — pending a
 post on the Lean Zulip. Rewriting the phantom types as structures to avoid it is ruled out.
 

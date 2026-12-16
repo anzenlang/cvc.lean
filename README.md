@@ -65,8 +65,8 @@ needed once when you add cvc.lean, and again when you move to another of its rel
   is not supported yet: the library builds there, lean-cvc5 fetching its own files, but abstract
   sorts (`Srt.any`, `Srt.abstract`) can fail because of a lean-cvc5 bug, and nothing is tested on
   Windows.
-  <!-- Remove the Windows caveat once lean-cvc5 fixes `mkAbstractSort` (entry 11 of
-  .notes/Cvc5Issues.md) and Windows is tested in CI. -->
+  <!-- Remove the Windows caveat once lean-cvc5 fixes `mkAbstractSort` (entry 2 of
+  .notes/LeanCvc5Issues.md) and Windows is tested in CI. -->
 - **Nothing else to install.** Each release carries a prebuilt lean-cvc5 and cvc5 for every
   supported platform, which the build fetches with the library: no C or C++ compiler is needed.
   Depending on a commit rather than a release tag works too, but lean-cvc5 then fetches its own
