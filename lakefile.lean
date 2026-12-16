@@ -13,7 +13,7 @@ package cvc {
   testDriver := "cvcTests"
 }
 
-require "abdoo8080" / cvc5
+require "abdoo8080" / cvc5 @ git "8744fd2"
 
 /-! ## TEMPORARY: a glibc compatibility shim for cvc5 on Linux
 
