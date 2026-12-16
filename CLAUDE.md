@@ -2333,6 +2333,11 @@ tree moved out of `Cvc/` to the root: `CvcTests/Untyped/Theory/Set.lean` still o
 
 ## What is left
 
+**The notes under `.notes/` are local, not part of the repository**: git ignores them, so a fresh
+clone has none of the files linked below and from the rest of this file. Nothing users read may
+refer to them. Commits up to Lean v4.36.0's bump still track them: checking one out overwrites the
+local files, and leaving it deletes them, so copy them elsewhere first.
+
 [MISSING.md](.notes/MISSING.md) tracks the **API-surface** gap against lean-cvc5, area by area, with
 the scripts that regenerate its counts. **Keep it updated as things land.** This section is the
 different list: the library's own design work, ordered by dependency.
