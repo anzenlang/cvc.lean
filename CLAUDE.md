@@ -18,13 +18,12 @@ lake run buildManual  / serveManual    # the Verso manual, see "Documentation" b
 lake run buildApiDocs / serveApiDocs   # the doc-gen4 API reference
 ```
 
-- Toolchain: `leanprover/lean4:v4.35.0`, and the same in `CvcManual` — keep the two in step,
+- Toolchain: `leanprover/lean4:v4.36.0`, and the same in `CvcManual` — keep the two in step,
   with Verso's `rev` pinned to the same version tag. The API reference's project is generated and
   follows `lean-toolchain` on its own (see "Documentation").
-- One dependency: `cvc5 @ d19a134` (`inputRev = "main"`, so `lake update` moves it). lean-cvc5 tags
-  every commit with its short hash and attaches its build archives to that release; `d19a134`
-  carries a second tag, `0e593cc`, whose release Lake picks, with the same archives.
-  `precompileModules := true` on the `cvc` package.
+- One dependency: `cvc5 @ 8744fd2`, pinned by tag in the root lakefile, so `lake update` does not
+  move it: a bump edits the lakefile. lean-cvc5 tags every commit with its short hash and attaches
+  its build archives to that release. `precompileModules := true` on the `cvc` package.
 - **No `lake update` is needed to build.** A fresh clone builds with `lake build` alone: Lake
   clones lean-cvc5 at the manifest's revision, and lean-cvc5's `cvc5Enums` build target downloads
   the precompiled cvc5 for the platform — verified on a clean clone. lean-cvc5 has no post-update
@@ -40,9 +39,9 @@ lake run buildApiDocs / serveApiDocs   # the doc-gen4 API reference
   shim includes only `stdarg.h` and declares `strtol` and `__isoc99_vfscanf` itself, which also
   keeps glibc ≥ 2.38's headers from redirecting its calls to itself. It covers executables only:
   a host whose own glibc predates 2.38 presumably still fails to load lean-cvc5's precompiled
-  modules, which the shim cannot reach. Entry 8 of [Cvc5Issues.md](.notes/Cvc5Issues.md) is the
-  issue to file against lean-cvc5. Remove the file and its lakefile target once lean-cvc5 ships a
-  cvc5 built against an older glibc.
+  modules, which the shim cannot reach. Entry 1 of [LeanCvc5Issues.md](.notes/LeanCvc5Issues.md) is
+  the issue to file against lean-cvc5. Remove the file and its lakefile target once lean-cvc5 ships
+  a cvc5 built against an older glibc.
 - CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on Linux, on pushes to `main` and
   PRs to `main` only, so a topic branch is **not** covered. **One job does everything in sequence**,
   on one machine, so the manual builds on the library `lake build` just built, in one Lake
@@ -69,8 +68,8 @@ lake run buildApiDocs / serveApiDocs   # the doc-gen4 API reference
   manual's `apiRoot` points at upstream's site whatever repository builds it.
 - **Windows is not covered.** A trial workflow, in lean-cvc5's own Windows environment (MSYS2's
   CLANG64), built the library and passed every test but `CvcTests.Srt`, whose abstract sorts a
-  lean-cvc5 bug breaks there (entry 11 of [Cvc5Issues.md](.notes/Cvc5Issues.md)). It was dropped
-  rather than merged failing; the workflow and what it found are entry 1 of
+  lean-cvc5 bug breaks there (entry 2 of [LeanCvc5Issues.md](.notes/LeanCvc5Issues.md)). It was
+  dropped rather than merged failing; the workflow and what it found are entry 1 of
   [CvcLeanIssues.md](.notes/CvcLeanIssues.md), a draft issue. The README warns Windows users of
   the abstract-sort bug, in an HTML-commented caveat to remove once it is fixed and Windows is
   tested. The glibc shim is linked on Linux only, so a Windows build compiles no C of its own.
@@ -1114,12 +1113,12 @@ the tests meet. **Every decoded rule but three has been seen decoded** on a real
 `CvcTests/ProofRules.lean`: `SAT_REFUTATION` (documented for assumption-based unsat cores, where
 cvc5 produces a `TRUST` step of that very shape instead), `SPLIT` (a tautology a refutation never
 needs) and `PAIRWISE_CONG` (cvc5 rewrites `distinct` away before any congruence under it) are
-decoded from the documentation alone — entry 10 of [Cvc5Issues.md](.notes/Cvc5Issues.md). Producing
+decoded from the documentation alone — entry 9 of [Cvc5Issues.md](.notes/Cvc5Issues.md). Producing
 the eliminations takes `simplification` off, so unit assertions are not substituted away;
 `FACTORING` takes `proof-chain-m-res` off; `TRUST` comes from `proof-mode pp-only`. In
 `TRUST_THEORY_REWRITE` the first identifier is a *theory* id (4 for bit-vectors, 10 for sets).
 `produce-unsat-cores` with `proof-mode sat-proof` makes `getUnsatProof` abort the process (entry
-9); the library sets neither option, and cannot stop a user from setting both.
+8); the library sets neither option, and cannot stop a user from setting both.
 
 **Two traps, both verified:**
 
@@ -2168,11 +2167,11 @@ load-bearing in the sort-erased module, because `Terms.getValues` runs an `Env` 
 - **Never reference a markdown file from Lean source.** Not from a docstring, not from a `/-! … -/`
   module doc, not from an ordinary comment — and never as a markdown link, which does not even
   render in generated documentation. `CLAUDE.md` and the notes under `.notes/` (`MISSING.md`,
-  `TODO.md`, `Cvc5Issues.md`, `LeanIssues.md`, `CvcLeanIssues.md`) are notes *about* the project;
-  the source is the project, it is what users read, and it must stand on its own. Say the fact
-  instead of pointing at where it is written down: "cvc5 answers a segfault here, which is a cvc5
-  bug" rather than "see `Cvc5Issues.md`". Cross-referencing another *Lean* declaration or module is
-  fine, spelled as a name (`Cvc.Untyped.Theory.Sep`), not as a link.
+  `TODO.md`, `Cvc5Issues.md`, `LeanCvc5Issues.md`, `LeanIssues.md`, `CvcLeanIssues.md`) are notes
+  *about* the project; the source is the project, it is what users read, and it must stand on its
+  own. Say the fact instead of pointing at where it is written down: "cvc5 answers a segfault here,
+  which is a cvc5 bug" rather than "see `Cvc5Issues.md`". Cross-referencing another *Lean*
+  declaration or module is fine, spelled as a name (`Cvc.Untyped.Theory.Sep`), not as a link.
 
 ## Conventions
 
@@ -2334,6 +2333,11 @@ tree moved out of `Cvc/` to the root: `CvcTests/Untyped/Theory/Set.lean` still o
 
 ## What is left
 
+**The notes under `.notes/` are local, not part of the repository**: git ignores them, so a fresh
+clone has none of the files linked below and from the rest of this file. Nothing users read may
+refer to them. Commits up to Lean v4.36.0's bump still track them: checking one out overwrites the
+local files, and leaving it deletes them, so copy them elsewhere first.
+
 [MISSING.md](.notes/MISSING.md) tracks the **API-surface** gap against lean-cvc5, area by area, with
 the scripts that regenerate its counts. **Keep it updated as things land.** This section is the
 different list: the library's own design work, ordered by dependency.
@@ -2346,8 +2350,11 @@ is the entry there.
 problems found in the **C++ API** itself, each with a standalone C++ reproduction. Anything a
 wrapper has to work around belongs there, with the workaround pointing back at it.
 
-[LeanIssues.md](.notes/LeanIssues.md) is its Lean counterpart: sharp edges in Lean itself, each with
-a standalone Lake reproduction, and the action to take upstream. Its first entry is the "not
+[LeanCvc5Issues.md](.notes/LeanCvc5Issues.md) is for lean-cvc5, the binding in between — the cvc5
+build it distributes, its C++ glue, docstrings and CI — each entry a draft to file there as is.
+
+[LeanIssues.md](.notes/LeanIssues.md) is the Lean counterpart: sharp edges in Lean itself, each
+with a standalone Lake reproduction, and the action to take upstream. Its first entry is the "not
 unfolded because their definition is not exposed" note every typed sort error carries — pending a
 post on the Lean Zulip. Rewriting the phantom types as structures to avoid it is ruled out.
 
@@ -2391,8 +2398,8 @@ serveApiDocs 8001`) so that both can be served at once.
 | | manual | API reference |
 |---|---|---|
 | project | `CvcManual`, in the repository | `.lake/docbuild`, generated by the script |
-| tool | Verso `v4.35.0` | doc-gen4, the tag `lean-toolchain` names |
-| toolchain | `v4.35.0`, the library's | the library's, copied from `lean-toolchain` |
+| tool | Verso `v4.36.0` | doc-gen4, the tag `lean-toolchain` names |
+| toolchain | `v4.36.0`, the library's | the library's, copied from `lean-toolchain` |
 | sources | `CvcManual/CvcManual.lean`, `CvcManual/CvcManual/` | none: it documents `Cvc` |
 | built with | `lake exe docs` | `lake build Cvc:docs` |
 | output | `CvcManual/_out/html-multi` | `.lake/docbuild/.lake/build/doc` |
@@ -2422,7 +2429,7 @@ site, caches nothing, so it never meets them.
   126 library modules and each root build rebuilt them back. Verso and its dependencies therefore
   live in `.lake/packages`. **The cost is that the three projects must agree** on every package
   they share — `cvc5` with the root, `Cli` and `MD4Lean` between doc-gen4 and Verso. They do at
-  `v4.35.0`; a toolchain bump that moves one project's revision but not another's has them check
+  `v4.36.0`; a toolchain bump that moves one project's revision but not another's has them check
   out different revisions of one directory in turn.
 - **The manual links code into the published API reference**, `apiTargets` in
   `CvcManual/Main.lean`, rooted at `apiRoot` (`https://www.anzenlang.io/cvc.lean/api`, upstream's

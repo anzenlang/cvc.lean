@@ -236,7 +236,7 @@ def arithUnitAt (type : TSyntax `term) (i : Int) : MacroM (TSyntax `term) :=
 
 /-- Creates a `docComment` node from a docstring. -/
 def mkDocComment (s : String) : TSyntax ``Lean.Parser.Command.docComment :=
-  mkNode ``Lean.Parser.Command.docComment #[mkAtom "/--", mkAtom (s ++ " -/")]
+  mkMarkdownDocComment s
 
 /-- Looks a specification up, failing with a located error if it is not registered. -/
 def getOpSpec (id : Ident) : CommandElabM OpSpec := do
