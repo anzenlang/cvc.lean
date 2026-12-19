@@ -73,8 +73,8 @@ def foldable.descr : BlockDescr where
       let .ok (folded, summary) := FromJson.fromJson? (α := Bool × String) info
         | do reportError "Failed to deserialize a foldable body"; return .empty
       let attrs := #[("class", "cvc-fold")] ++ if folded then #[] else #[("open", "")]
-      return .tag "details" attrs <| .seq #[
-        .tag "summary" #[] (.text true summary),
+      return .element "details" attrs <| .seq #[
+        .element "summary" #[] (.text summary),
         .seq (← contents.mapM goB)
       ]
   extraCss := [foldableCss]
@@ -133,7 +133,7 @@ meta def renderCode (fmt : FormatWithInfos) : MetaM SubVerso.Highlighting.Highli
   }
   let tagged := Lean.Widget.TaggedText.prettyTagged (w := 72) fmt.fmt
   let code ← Lean.Widget.tagCodeInfos ctx fmt.infos tagged
-  let hlCtx : SubVerso.Highlighting.Context := ⟨{}, false, false, [], false, (← IO.mkRef {})⟩
+  let hlCtx ← Verso.Code.mkHighlightingContext
   (SubVerso.Highlighting.renderTagged none code : ReaderT SubVerso.Highlighting.Context MetaM _)
     hlCtx
 

@@ -104,7 +104,7 @@ def viewValueKinds : Array Name := #[`CONST_BOOLEAN, `CONST_INTEGER, `CONST_RATI
 
 /-- A docstring node. -/
 def viewDoc (s : String) : TSyntax ``Lean.Parser.Command.docComment :=
-  mkNode ``Lean.Parser.Command.docComment #[mkAtom "/--", mkAtom (s ++ " -/")]
+  mkMarkdownDocComment s
 
 /-- A view constructor's docstring: its entry's, plus where the operands are when `nary`. -/
 def viewCtorDoc (spec : OpSpec) (nary : Bool) : String :=
